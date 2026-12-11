@@ -2,7 +2,6 @@ packages:
   cborg/
   cbor-tool/
   serialise/
-  binary-serialise-cbor/
   cborg-json/
 
 tests: True
@@ -17,3 +16,7 @@ package cborg
 
 package serialise
   ghc-options: -Werror -Wno-error=deprecations
+
+-- needed for ghc 10.0 as of 2026-12-11
+allow-newer: monad-control:transformers-compat
+constraints: monad-control >= 1.0.3

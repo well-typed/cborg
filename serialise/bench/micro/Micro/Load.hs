@@ -2,8 +2,6 @@
 module Micro.Load (mkBigTree, mkBigTrees) where
 
 import Micro.Types
-import Micro.ReadShow ()
-
 
 mkBigTrees :: Int -> Int -> [Tree]
 mkBigTrees n depth =

@@ -1,6 +1,6 @@
 cabal-version:       2.0
 name:                serialise
-version:             0.2.6.1
+version:             0.3.0.0
 synopsis:            A binary serialisation library for Haskell values.
 description:
   This package (formerly @binary-serialise-cbor@) provides pure, efficient
@@ -37,11 +37,12 @@ tested-with:
   GHC == 9.4.8,
   GHC == 9.6.7,
   GHC == 9.8.4,
-  GHC == 9.10.2,
-  GHC == 9.12.2,
-  GHC == 9.14.1
+  GHC == 9.10.3,
+  GHC == 9.12.4,
+  GHC == 9.14.2,
+  GHC == 10.0.1
 
-extra-source-files:
+extra-doc-files:
   ChangeLog.md
 
 source-repository head
@@ -68,7 +69,7 @@ library
   build-depends:
     base                    >= 4.13    && < 4.23,
     bytestring              >= 0.10.4  && < 0.13,
-    cborg                   == 0.2.*,
+    cborg                   == 0.3.*,
     containers              >= 0.6.2.1 && < 0.9,
     half                    >= 0.2.2.3 && < 0.4,
     hashable                >= 1.2     && < 2,
@@ -127,7 +128,7 @@ test-suite tests
     unordered-containers,
     cborg,
     serialise,
-    QuickCheck              >= 2.15    && < 2.19,
+    QuickCheck              >= 2.15    && < 2.20,
     tasty                   >= 0.11    && < 1.6,
     tasty-hunit             >= 0.9     && < 0.11,
     tasty-quickcheck        >= 0.8     && < 0.12,
@@ -178,7 +179,6 @@ benchmark micro
     Micro.Load
     Micro.DeepSeq
     Micro.MemSize
-    Micro.ReadShow
     Micro.PkgAesonGeneric
     Micro.PkgAesonTH
     Micro.PkgBinary
@@ -196,7 +196,7 @@ benchmark micro
     cborg,
     serialise,
 
-    aeson                   >= 0.7     && < 2.4,
+    aeson                   >= 2.2     && < 2.4,
     deepseq                 >= 1.4.4.0 && < 1.6,
     criterion               >= 1.0     && < 1.7,
     cereal                  >= 0.5.2.0 && < 0.6,
@@ -221,7 +221,6 @@ benchmark versus
     -- Suite #2
     Macro
     Macro.Load
-    Macro.ReadShow
     Macro.PkgAesonTH
     Macro.PkgBinary
     Macro.PkgCereal
@@ -239,13 +238,13 @@ benchmark versus
     bytestring,
     text                    >= 1.2,
     directory               >= 1.0     && < 1.4,
-    Cabal-syntax            >= 3.8     && < 3.17,
+    Cabal-syntax            >= 3.8     && < 3.19,
     cborg,
     serialise,
 
     filepath                >= 1.0     && < 1.6,
     deepseq                 >= 1.4.4.0 && < 1.6,
-    aeson                   >= 0.7     && < 2.4,
+    aeson                   >= 2.2     && < 2.4,
     cereal                  >= 0.5.2.0 && < 0.6,
     tar                     >= 0.4     && < 0.8,
     zlib                    >= 0.5     && < 0.8,

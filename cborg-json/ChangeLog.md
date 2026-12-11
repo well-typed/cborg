@@ -1,5 +1,12 @@
 # Revision history for cborg-json
 
+## 0.2.7.0 -- 2026-12-11
+
+* Support cborg 0.3 [#393].
+* Require aeson >= 2.2 [#348].
+* Support GHC 9.10, 9.12, 9.14 and 10.0.
+* Drop support for GHC 8.4 and 8.6 [#348].
+
 ## 0.2.6.0
 
 * Use `Base62Url` encoding for bytes

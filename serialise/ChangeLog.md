@@ -1,10 +1,16 @@
 # Revision history for serialise
 
-## 0.3.0.0  -- 2025-mm-dd
+## 0.3.0.0 -- 2026-12-11
 
 * Generic encoding of empty data-types will not succeed anymore.
   Previously they were encoded as null.
-  The new behaviour is consistent with `Serialise Void` instance.
+  The new behaviour is consistent with `Serialise Void` instance [#356].
+* Fix the encoding of function types in `TypeRep`; this changes the
+  serialised form of function types [#370].
+* `Codec.Serialise.Decoding` re-exports `DecodeAction`, which has new
+  constructors in cborg 0.3 [#364].
+* Support GHC 9.10, 9.12, 9.14 and 10.0.
+* Drop support for GHC 8.4 and 8.6 [#348].
 
 ## 0.2.6.1  -- 2023-11-13
 

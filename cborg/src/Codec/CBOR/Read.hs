@@ -1532,7 +1532,7 @@ getTokenVarLenSlow bss n offset marks = do
         | BS.length bs >= n ->
             let !tok = BS.concat (reverse (BS.unsafeTake n bs : bss))
              in return (tok, BS.drop n bs, markChunk bs offset marks)
-        | otherwise -> getTokenVarLenSlow (bs:bss) (n - BS.length bs) (offset + intToInt64 (BS.length bs)) marks
+        | otherwise -> getTokenVarLenSlow (bs:bss) (n - BS.length bs) (offset + intToInt64 (BS.length bs)) (markChunk bs offset marks)
 
 
 {-# INLINE getTokenShortOrVarLen #-}
@@ -1541,7 +1541,7 @@ getTokenShortOrVarLen :: BS.ByteString
                           -> Int -> Marks
                           -> IncrementalDecoder s (ByteString, ByteString, Marks)
 getTokenShortOrVarLen bs' offset' len marks
-      | BS.length bs' < len = getTokenVarLen len bs' offset' marks
+      | BS.length bs' < len = getTokenVarLen len bs' (offset' + intToInt64 (BS.length bs')) marks
       | otherwise           = let !bstr = BS.take len bs'
                                   !bs'' = BS.drop len bs'
                                in return (bstr, bs'', marks)

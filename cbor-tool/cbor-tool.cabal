@@ -1,5 +1,5 @@
 name:                cbor-tool
-version:             0.2.3.0
+version:             0.2.4.0
 synopsis:            A tool for manipulating CBOR.
 description:         A tool for dumping and converting CBOR-encoded data.
 homepage:            https://github.com/well-typed/cborg
@@ -12,8 +12,8 @@ copyright:           2015-2017 Duncan Coutts,
                      2015 IRIS Connect Ltd
 category:            Codec
 build-type:          Simple
-extra-source-files:  ChangeLog.md
-cabal-version:       >=1.10
+extra-doc-files:     ChangeLog.md
+cabal-version:       1.18
 tested-with:
   GHC == 8.8.4,
   GHC == 8.10.7,
@@ -22,9 +22,10 @@ tested-with:
   GHC == 9.4.8,
   GHC == 9.6.7,
   GHC == 9.8.4,
-  GHC == 9.10.2,
-  GHC == 9.12.2,
-  GHC == 9.14.1
+  GHC == 9.10.3,
+  GHC == 9.12.4,
+  GHC == 9.14.2,
+  GHC == 10.0.1
 
 executable cbor-tool
   main-is:             Main.hs
@@ -33,11 +34,11 @@ executable cbor-tool
   build-depends:
     base                 >=4.13 && <4.23,
     filepath             >=1.0  && <1.6,
-    aeson                >=0.7  && <2.4,
+    aeson                >=2.2  && <2.4,
     aeson-pretty         >=0.8  && <0.9,
     bytestring           >=0.10 && <0.13,
     text                 >=1.1  && <2.2,
 
-    cborg      ==0.2.*,
+    cborg      ==0.3.*,
     cborg-json ==0.2.*
   default-language:    Haskell2010

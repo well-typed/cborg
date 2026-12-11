@@ -15,7 +15,6 @@ import Distribution.License
 import qualified Distribution.SPDX as SPDX
 import Distribution.Version
 import Distribution.ModuleName
-import Distribution.Utils.ShortText
 import Distribution.Utils.Path
 import Distribution.Compat.NonEmptySet
 import Language.Haskell.Extension
@@ -29,6 +28,10 @@ import qualified Data.ByteString.Lazy as BS
 import qualified Data.ByteString.Builder as BS
 
 import Control.Exception (throw)
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+import Distribution.Utils.ShortText
+#endif
 
 serialise :: [GenericPackageDescription] -> BS.ByteString
 serialise = BS.toLazyByteString . toBuilder . encode
@@ -49,7 +52,6 @@ deserialiseNull = either throw snd . deserialiseFromBytes decodeListNull
 -- Generic or derived instances
 
 instance Serialise Version
-instance Serialise ShortText
 instance Serialise PackageName
 instance Serialise PackageIdentifier
 instance Serialise VersionRange
@@ -104,11 +106,21 @@ instance Serialise OS
 instance Serialise Arch
 instance Serialise PackageFlag
 instance Serialise FlagName
-instance (Serialise a, Serialise b, Serialise c) => Serialise (CondTree a b c)
-instance (Serialise a, Serialise b, Serialise c) => Serialise (CondBranch a b c)
 instance Serialise ConfVar
 instance Serialise a => Serialise (Condition a)
 instance Serialise GenericPackageDescription
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance Serialise ShortText
+#endif
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance (Serialise v, Serialise c, Serialise a) => Serialise (CondTree   v c a)
+instance (Serialise v, Serialise c, Serialise a) => Serialise (CondBranch v c a)
+#else
+instance (Serialise v, Serialise a) => Serialise (CondTree   v a)
+instance (Serialise v, Serialise a) => Serialise (CondBranch v a)
+#endif
 
 -- Custom instances
 

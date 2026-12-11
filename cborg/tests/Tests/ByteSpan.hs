@@ -11,13 +11,17 @@ import qualified Data.ByteString as BS
 import qualified Data.ByteString.Lazy as LBS
 import           Control.Exception (throw)
 import           Control.Applicative
+import           Control.Monad.ST (runST)
 
 import           Codec.CBOR.Decoding
-import           Codec.CBOR.Read (deserialiseFromBytes)
+import           Codec.CBOR.Read (deserialiseFromBytes, deserialiseIncremental,
+                                  DeserialiseFailure)
+import qualified Codec.CBOR.Read as Read (IDecode(..))
 import           Codec.CBOR.Term (Term)
 import qualified Codec.CBOR.Term as Term (Term(..))
 
 import           Test.Tasty (TestTree, testGroup, localOption)
+import           Test.Tasty.HUnit (testCase, (@?=))
 import           Test.Tasty.QuickCheck (testProperty, QuickCheckMaxSize(..))
 import           Test.QuickCheck hiding (subterms)
 
@@ -46,6 +50,25 @@ testTree =
         , testProperty "ex06" $ prop_peekByteSpan_splits2 $ Term.TMapI [(Term.TListI [],Term.TString (fromString "ab")  )]
         , testProperty "ex07" $ prop_peekByteSpan_splits3 $ Term.TMapI [(Term.TString (fromString "xyz"),Term.TStringI (fromString ""))]
         ]
+    , testGroup "issue #391"
+        -- byte string of length 5, split over four chunks: the middle chunks
+        -- must be part of the span
+        [ testCase "middle chunks" $
+            bytesSpanOfChunks [[0x45, 1], [2], [3], [4, 5]]
+              @?= Right [0x45, 1, 2, 3, 4, 5]
+        , testCase "middle chunks (single chunk)" $
+            bytesSpanOfChunks [[0x45, 1, 2, 3, 4, 5]]
+              @?= Right [0x45, 1, 2, 3, 4, 5]
+          -- byte string with a one-byte length, where the header, the length
+          -- and the payload arrive in separate chunks: the span must not
+          -- include the trailing byte that is not part of the string
+        , testCase "offset after prefix chunk" $
+            bytesSpanOfChunks [[0x58], [3, 1], [2, 3, 0]]
+              @?= Right [0x58, 3, 1, 2, 3]
+        , testCase "offset after prefix chunk (single chunk)" $
+            bytesSpanOfChunks [[0x58, 3, 1, 2, 3, 0]]
+              @?= Right [0x58, 3, 1, 2, 3]
+        ]
     , testProperty "empty-deserialise" empty_deserialise
     , testProperty "empty-deserialise-fail" empty_deserialise_fail
     , testProperty "bytes deserialise" prop_peekByteSpan_deserialise
@@ -56,6 +79,19 @@ testTree =
     , localOption (QuickCheckMaxSize 20) $
       testProperty "same offsets with all 3-splits" prop_peekByteSpan_splits3
     ]
+
+-- | Decode a byte string using 'decodeWithByteSpan', feeding the input to the
+-- incremental decoder in the given chunks, and return the bytes of the span.
+bytesSpanOfChunks :: [[Word8]] -> Either DeserialiseFailure [Word8]
+bytesSpanOfChunks chunks =
+    runST $
+      deserialiseIncremental (decodeWithByteSpan decodeBytes)
+        >>= go (map BS.pack chunks)
+  where
+    go _      (Read.Done _ _ (_, s)) = return (Right (LBS.unpack s))
+    go _      (Read.Fail _ _ e)      = return (Left e)
+    go (c:cs) (Read.Partial k)       = k (Just c) >>= go cs
+    go []     (Read.Partial k)       = k Nothing  >>= go []
 
 
 --------------------------------------------------------------------------------

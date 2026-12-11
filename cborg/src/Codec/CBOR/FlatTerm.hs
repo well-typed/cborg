@@ -297,7 +297,7 @@ fromFlatTerm decoder ft =
     go (TkInt     n : ts) (ConsumeWord k)
         | n >= 0                             = k (unW# (fromIntegral n)) >>= go ts
     go (TkInteger n : ts) (ConsumeWord k)
-        | n >= 0                             = k (unW# (fromIntegral n)) >>= go ts
+        | n >= 0 && n <= maxWord             = k (unW# (fromIntegral n)) >>= go ts
     go (TkInt     n : ts) (ConsumeWord8 k)
         | n >= 0 && n <= maxWord8            = k (unW# (fromIntegral n)) >>= go ts
     go (TkInteger n : ts) (ConsumeWord8 k)
@@ -315,10 +315,10 @@ fromFlatTerm decoder ft =
     go (TkInt     n : ts) (ConsumeNegWord k)
         | n <  0                             = k (unW# (fromIntegral (-1-n))) >>= go ts
     go (TkInteger n : ts) (ConsumeNegWord k)
-        | n <  0                             = k (unW# (fromIntegral (-1-n))) >>= go ts
+        | n <  0 && n >= -1 - maxWord        = k (unW# (fromIntegral (-1-n))) >>= go ts
     go (TkInt     n : ts) (ConsumeInt k)     = k (unI# n) >>= go ts
     go (TkInteger n : ts) (ConsumeInt k)
-        | n <= maxInt                        = k (unI# (fromIntegral n)) >>= go ts
+        | n >= minInt && n <= maxInt         = k (unI# (fromIntegral n)) >>= go ts
     go (TkInt     n : ts) (ConsumeInt8 k)
         | n >= minInt8 && n <= maxInt8       = k (unI# n) >>= go ts
     go (TkInteger n : ts) (ConsumeInt8 k)
@@ -343,7 +343,7 @@ fromFlatTerm decoder ft =
     go (TkInt     n : ts) (ConsumeWordCanonical k)
         | n >= 0                             = k (unW# (fromIntegral n)) >>= go ts
     go (TkInteger n : ts) (ConsumeWordCanonical k)
-        | n >= 0                             = k (unW# (fromIntegral n)) >>= go ts
+        | n >= 0 && n <= maxWord             = k (unW# (fromIntegral n)) >>= go ts
     go (TkInt     n : ts) (ConsumeWord8Canonical k)
         | n >= 0 && n <= maxWord8            = k (unW# (fromIntegral n)) >>= go ts
     go (TkInteger n : ts) (ConsumeWord8Canonical k)
@@ -361,10 +361,10 @@ fromFlatTerm decoder ft =
     go (TkInt     n : ts) (ConsumeNegWordCanonical k)
         | n <  0                             = k (unW# (fromIntegral (-1-n))) >>= go ts
     go (TkInteger n : ts) (ConsumeNegWordCanonical k)
-        | n <  0                             = k (unW# (fromIntegral (-1-n))) >>= go ts
+        | n <  0 && n >= -1 - maxWord        = k (unW# (fromIntegral (-1-n))) >>= go ts
     go (TkInt     n : ts) (ConsumeIntCanonical k)     = k (unI# n) >>= go ts
-    go (TkInteger n : ts) (ConsumeInt k)
-        | n <= maxInt                        = k (unI# (fromIntegral n)) >>= go ts
+    go (TkInteger n : ts) (ConsumeIntCanonical k)
+        | n >= minInt && n <= maxInt         = k (unI# (fromIntegral n)) >>= go ts
     go (TkInt     n : ts) (ConsumeInt8Canonical k)
         | n >= minInt8 && n <= maxInt8       = k (unI# n) >>= go ts
     go (TkInteger n : ts) (ConsumeInt8Canonical k)
@@ -391,28 +391,30 @@ fromFlatTerm decoder ft =
     go (TkInt       n : ts) (ConsumeWord64    k)
       | n >= 0                                   = k (unW64# (fromIntegral n)) >>= go ts
     go (TkInteger   n : ts) (ConsumeWord64    k)
-      | n >= 0                                   = k (unW64# (fromIntegral n)) >>= go ts
+      | n >= 0 && n <= maxWord64                 = k (unW64# (fromIntegral n)) >>= go ts
     go (TkInt       n : ts) (ConsumeNegWord64 k)
       | n < 0                                    = k (unW64# (fromIntegral (-1-n))) >>= go ts
     go (TkInteger   n : ts) (ConsumeNegWord64 k)
-      | n < 0                                    = k (unW64# (fromIntegral (-1-n))) >>= go ts
+      | n < 0 && n >= -1 - maxWord64             = k (unW64# (fromIntegral (-1-n))) >>= go ts
 
     go (TkInt       n : ts) (ConsumeInt64     k) = k (unI64# (fromIntegral n)) >>= go ts
-    go (TkInteger   n : ts) (ConsumeInt64     k) = k (unI64# (fromIntegral n)) >>= go ts
+    go (TkInteger   n : ts) (ConsumeInt64     k)
+      | n >= minInt64 && n <= maxInt64           = k (unI64# (fromIntegral n)) >>= go ts
 
     go (TkTag       n : ts) (ConsumeTag64     k) = k (unW64# n) >>= go ts
 
     go (TkInt       n : ts) (ConsumeWord64Canonical    k)
       | n >= 0                                   = k (unW64# (fromIntegral n)) >>= go ts
     go (TkInteger   n : ts) (ConsumeWord64Canonical    k)
-      | n >= 0                                   = k (unW64# (fromIntegral n)) >>= go ts
+      | n >= 0 && n <= maxWord64                 = k (unW64# (fromIntegral n)) >>= go ts
     go (TkInt       n : ts) (ConsumeNegWord64Canonical k)
       | n < 0                                    = k (unW64# (fromIntegral (-1-n))) >>= go ts
     go (TkInteger   n : ts) (ConsumeNegWord64Canonical k)
-      | n < 0                                    = k (unW64# (fromIntegral (-1-n))) >>= go ts
+      | n < 0 && n >= -1 - maxWord64             = k (unW64# (fromIntegral (-1-n))) >>= go ts
 
     go (TkInt       n : ts) (ConsumeInt64Canonical     k) = k (unI64# (fromIntegral n)) >>= go ts
-    go (TkInteger   n : ts) (ConsumeInt64Canonical     k) = k (unI64# (fromIntegral n)) >>= go ts
+    go (TkInteger   n : ts) (ConsumeInt64Canonical     k)
+      | n >= minInt64 && n <= maxInt64           = k (unI64# (fromIntegral n)) >>= go ts
 
     go (TkTag       n : ts) (ConsumeTag64Canonical     k) = k (unW64# n) >>= go ts
 
@@ -714,6 +716,13 @@ maxInt32    = fromIntegral (maxBound :: Int32)
 minInt32    = fromIntegral (minBound :: Int32)
 maxWord32   = fromIntegral (maxBound :: Word32)
 
+#if defined(ARCH_32bit)
+maxInt64, minInt64, maxWord64 :: Num n => n
+maxInt64    = fromIntegral (maxBound :: Int64)
+minInt64    = fromIntegral (minBound :: Int64)
+maxWord64   = fromIntegral (maxBound :: Word64)
+#endif
+
 -- | Do a careful check to ensure an 'Int' is in the
 -- range of a 'Word32'.
 intIsValidWord32 :: Int -> Bool
@@ -724,11 +733,12 @@ intIsValidWord32 n = b1 && b2
     -- is given. Otherwise this check would fail due to
     -- overflow.
     b1 = n >= 0
-    -- NOTE: we must convert n to Word32, otherwise,
-    -- maxWord32 is inferred as Int, and because
-    -- the maxBound of Word32 is greater than Int,
-    -- it overflows and this check fails.
-    b2 = (fromIntegral n :: Word32) <= maxWord32
+    -- NOTE: we must convert n to Word, not Int: on 32 bit machines the
+    -- maxBound of Word32 is greater than that of Int, so maxWord32 would
+    -- overflow as an Int. We must also not convert n to Word32, as that
+    -- would truncate n on 64 bit machines, making this check always true.
+    -- Since n >= 0 (b1), converting to Word is safe on both.
+    b2 = (fromIntegral n :: Word) <= maxWord32
 
 unI# :: Int -> Int#
 unI#   (I#   i#) = i#
