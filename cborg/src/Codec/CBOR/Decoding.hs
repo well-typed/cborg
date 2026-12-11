@@ -971,7 +971,7 @@ peekTokenType = Decoder (\k -> return (PeekTokenType (\tk -> k tk)))
 -- as an attacker could trivially force memory exhaustion. Knowing a lower bound
 -- on the amount of data the user has supplied can be useful to allow allocating
 -- in reasonable sized batches, which is much more efficient than having to use
--- a fully dynamicly-sized intermediate representation (like a list). The
+-- a fully dynamically-sized intermediate representation (like a list). The
 -- remaining size of the current input buffer is one such lower bound.
 --
 -- @since 0.2.0.0
@@ -987,12 +987,12 @@ peekAvailable = Decoder (\k -> return (PeekAvailable (\len# -> k (I# len#))))
 -- Sometimes it is important not just to be able to decode a CBOR serialisation
 -- but also to access the portion of the input that this corresponds to.
 --
--- For example, in secuity-related applications it may be necessary to hash or
+-- For example, in security-related applications it may be necessary to hash or
 -- verify a signature of a serialised CBOR term. In these cases it is vital to
 -- use the original serialised representation from the input data. While it is
 -- possible to re-serialise, that is not guaranteed to produce the same
 -- serialised representation, due to redundancy in representation. Even when
--- using canonical CBOR it is still be best practice to use the original input.
+-- using canonical CBOR it is still best practice to use the original input.
 --
 -- The library provides two ways to get at the original input: indirectly using
 -- byte offsets and directly using byte spans.
@@ -1022,7 +1022,7 @@ peekAvailable = Decoder (\k -> return (PeekAvailable (\len# -> k (I# len#))))
 --
 -- The beginning of a byte span is marked using 'openByteSpan'. Then
 -- 'peekByteSpan' can be used to return the byte span from where the span was
--- opened, to the deccoder's current point in the input stream.
+-- opened, to the decoder's current point in the input stream.
 --
 -- It is important to pair every 'openByteSpan' with a corresponding
 -- 'closeByteSpan'. The decoder maintains a stack of open byte spans. This
@@ -1055,7 +1055,7 @@ type ByteOffset = Int64
 --
 -- By keeping track of the byte offsets before and after decoding a subterm
 -- (a pattern captured by 'decodeWithByteOffsets') and if the overall input
--- data is retained then this is enables later retrieving the span of bytes for
+-- data is retained then this enables later retrieving the span of bytes for
 -- the subterm.
 --
 -- @since 0.2.2.0
@@ -1115,13 +1115,16 @@ closeByteSpan = Decoder (\k -> return (CloseByteSpan (k ())))
 -- stream, and thus will retain the input buffers. If you need to retain the
 -- byte span for long, it is advisable to copy the span.
 --
+-- When decoding from a 'Codec.CBOR.FlatTerm.FlatTerm' there are no input
+-- bytes, and all byte spans are empty.
+--
 -- @since 0.3.0.0
 peekByteSpan :: Decoder s ByteSpan
 peekByteSpan = Decoder (\k -> return (PeekByteSpan k))
 
 
--- | This captures the pattern of getting the byte offsets before and after
--- decoding a subterm.
+-- | This captures the pattern of getting the bytes of the original serialised
+-- representation of a subterm, using a byte span around decoding the subterm.
 --
 -- > openByteSpan
 -- > x <- decode
