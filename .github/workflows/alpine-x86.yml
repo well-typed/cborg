@@ -9,7 +9,7 @@ on:
 jobs:
   x86:
     name: x86 - ${{ matrix.ghc }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:

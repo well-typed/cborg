@@ -1,5 +1,11 @@
 # Revision history for cbor-tool
 
+## 0.2.4.0 -- 2026-12-11
+
+* Require cborg 0.3 and cborg-json 0.2.7 [#393].
+* Support GHC 9.14 and 10.0.
+* Drop support for GHC 8.4 and 8.6 [#348].
+
 ## 0.2.3.0  -- 2022-09-24
 
 * Support GHC 9.4

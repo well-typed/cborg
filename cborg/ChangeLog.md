@@ -1,18 +1,28 @@
 # Revision history for cborg
 
-## 0.3.0.0
+## 0.3.0.0 -- 2026-12-11
 
 * Add support for retrieving selected byte spans from the input data stream,
   using `openByteSpan`, `closeByteSpan` and `peekByteSpan`. This is generally
-  much more efficient than a twp-step process of saving offset spans and then
+  much more efficient than a two-step process of saving offset spans and then
   selecting the bytes for those offset spans. This is especially useful in
   applications that need to hash or check signatures on the original serialised
-  representation of CBOR objects.
+  representation of CBOR objects [#355, #364; #391, Yifeng He].
   See for example COSE https://datatracker.ietf.org/doc/html/rfc8152
+* `fromFlatTerm` no longer silently wraps out-of-range integers, but rejects
+  them like the binary decoder does [#392, Yifeng He].
 * Change the type of `decodeWithByteSpan` to actually return a byte span, and
   add `decodeWithByteOffsets` to provide the previous functionality that
-  returns an offset span.
-* Support for GHC 9.14
+  returns an offset span [#364].
+* `DecodeAction` has three new constructors, `OpenByteSpan`, `CloseByteSpan`
+  and `PeekByteSpan` [#364].
+* Fix compilation on 32-bit platforms with GHC >= 9.2 [#351, #376, amesgen].
+* For inputs that end in the middle of a string, the offset reported in
+  `DeserialiseFailure` is now the offset at which the input ended, rather than
+  the offset at which the string contents started [#364].
+* Support GHC 9.10, 9.12, 9.14 and 10.0 [with contributions by Erik de Castro
+  Lopo and Piotr Paradziński].
+* Drop support for GHC 8.4 and 8.6 [#348].
 
 ## 0.2.10.0
 

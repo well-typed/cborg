@@ -13,7 +13,6 @@ import qualified Codec.Compression.GZip as GZip
 import Distribution.PackageDescription (GenericPackageDescription)
 import qualified Macro.Load as Load
 
-import qualified Macro.ReadShow  as ReadShow
 import qualified Macro.PkgBinary as PkgBinary
 import qualified Macro.PkgCereal as PkgCereal
 #if __GLASGOW_HASKELL__ >= 900
@@ -45,7 +44,6 @@ benchmarks =
       , bench "aeson generic" (whnf perfEncodeAesonGeneric tstdata)
 #endif
       , bench "aeson TH"      (whnf perfEncodeAesonTH      tstdata)
-      , bench "read/show"     (whnf perfEncodeReadShow     tstdata)
       , bench "cbor"          (whnf perfEncodeCBOR         tstdata)
       , bench "store"         (whnf perfEncodeStore        tstdata)
       ]
@@ -63,8 +61,6 @@ benchmarks =
             , bench "generic"   (whnf perfDecodeAesonGeneric tstdataA)
 #endif
             ]
-      , env (return $ combineChunks $ ReadShow.serialise tstdata)
-        $ \tstdataS -> bench "read/show" (whnf perfDecodeReadShow tstdataS)
       , env (return $ PkgStore.serialise tstdata)
         $ \tstdataR -> bench "store" (whnf perfDecodeStore tstdataR)
       , env (return $ combineChunks $ CBOR.serialise tstdata)
@@ -85,8 +81,6 @@ benchmarks =
 #endif
           ]
 
-      , env (return $ combineChunks $ ReadShow.serialise tstdata)
-      $ \tstdataS -> bench "read/show" (nf perfDecodeReadShow tstdataS)
       , env (return $ PkgStore.serialise tstdata)
       $ \tstdataR -> bench "store" (nf perfDecodeStore tstdataR)
       , env (return $ combineChunks $ CBOR.serialise tstdata)
@@ -95,7 +89,7 @@ benchmarks =
   ]
   where
     perfEncodeBinary, perfEncodeCereal,
-      perfEncodeAesonTH, perfEncodeReadShow,
+      perfEncodeAesonTH,
       perfEncodeCBOR
       :: [GenericPackageDescription] -> Int64
 
@@ -103,7 +97,6 @@ benchmarks =
     perfEncodeBinary       = BS.length . PkgBinary.serialise
     perfEncodeCereal       = BS.length . PkgCereal.serialise
     perfEncodeAesonTH      = BS.length . PkgAesonTH.serialise
-    perfEncodeReadShow     = BS.length . ReadShow.serialise
     perfEncodeCBOR         = BS.length . CBOR.serialise
 #if __GLASGOW_HASKELL__ >= 900
     perfEncodeAesonGeneric :: [GenericPackageDescription] -> Int64
@@ -111,14 +104,13 @@ benchmarks =
 #endif
 
     perfDecodeBinary, perfDecodeCereal,
-      perfDecodeAesonTH, perfDecodeReadShow,
+      perfDecodeAesonTH,
       perfDecodeCBOR
       :: BS.ByteString -> [GenericPackageDescription]
 
     perfDecodeBinary       = PkgBinary.deserialise
     perfDecodeCereal       = PkgCereal.deserialise
     perfDecodeAesonTH      = PkgAesonTH.deserialise
-    perfDecodeReadShow     = ReadShow.deserialise
     perfDecodeCBOR        = CBOR.deserialise
 #if __GLASGOW_HASKELL__ >= 900
     perfDecodeAesonGeneric :: BS.ByteString -> [GenericPackageDescription]

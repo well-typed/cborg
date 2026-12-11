@@ -13,7 +13,6 @@ import Distribution.License
 import qualified Distribution.SPDX as SPDX
 import Distribution.Version
 import Distribution.ModuleName
-import Distribution.Utils.ShortText
 import Distribution.Utils.Path
 import Distribution.Compat.NonEmptySet
 import Language.Haskell.Extension
@@ -21,6 +20,10 @@ import Language.Haskell.Extension
 import Data.Functor.Contravariant
 import Data.ByteString as BS
 import Data.Store as Store
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+import Distribution.Utils.ShortText
+#endif
 
 serialise :: [GenericPackageDescription] -> BS.ByteString
 serialise pkgs = Store.encode pkgs
@@ -32,7 +35,6 @@ deserialise = (\(Right x) -> x) . Store.decode
 -- Generic or derived instances
 
 instance Store Version
-instance Store ShortText
 instance Store PackageName
 instance Store PackageIdentifier
 instance Store VersionRange
@@ -87,11 +89,21 @@ instance Store OS
 instance Store Arch
 instance Store PackageFlag
 instance Store FlagName
-instance (Store a, Store b, Store c) => Store (CondTree a b c)
-instance (Store a, Store b, Store c) => Store (CondBranch a b c)
 instance Store ConfVar
 instance Store a => Store (Condition a)
 instance Store GenericPackageDescription
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance Store ShortText
+#endif
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance (Store v, Store c, Store a) => Store (CondTree   v c a)
+instance (Store v, Store c, Store a) => Store (CondBranch v c a)
+#else
+instance (Store v, Store a) => Store (CondTree   v a)
+instance (Store v, Store a) => Store (CondBranch v a)
+#endif
 
 -- Custom instances
 
@@ -110,7 +122,7 @@ instance Store SPDX.LicenseId where
   peek = fmap toEnum peek
 
 instance Store SPDX.LicenseExceptionId where
-  size = contramap fromEnum size 
+  size = contramap fromEnum size
   poke = poke . fromEnum
   peek = fmap toEnum peek
 

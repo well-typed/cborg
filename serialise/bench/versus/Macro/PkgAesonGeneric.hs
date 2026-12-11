@@ -17,7 +17,6 @@ import Distribution.ModuleName
 import Distribution.Parsec
 import Distribution.Parsec.FieldLineStream
 import Distribution.Pretty
-import Distribution.Utils.ShortText
 import Distribution.Utils.Path
 import Distribution.Compat.NonEmptySet
 import Language.Haskell.Extension
@@ -29,6 +28,9 @@ import Data.Maybe
 import Data.Typeable
 import qualified Data.Text.Encoding as T
 
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+import Distribution.Utils.ShortText
+#endif
 
 serialise :: [GenericPackageDescription] -> BS.ByteString
 serialise pkgs = Aeson.encode pkgs
@@ -95,11 +97,17 @@ instance ToJSON OS
 instance ToJSON Arch
 instance ToJSON PackageFlag
 instance ToJSON FlagName
-instance (ToJSON a, ToJSON b, ToJSON c) => ToJSON (CondTree a b c)
-instance (ToJSON a, ToJSON b, ToJSON c) => ToJSON (CondBranch a b c)
 instance ToJSON ConfVar
 instance ToJSON a => ToJSON (Condition a)
 instance ToJSON GenericPackageDescription
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance (ToJSON v, ToJSON c, ToJSON a) => ToJSON (CondTree   v c a)
+instance (ToJSON v, ToJSON c, ToJSON a) => ToJSON (CondBranch v c a)
+#else
+instance (ToJSON v, ToJSON a) => ToJSON (CondTree   v a)
+instance (ToJSON v, ToJSON a) => ToJSON (CondBranch v a)
+#endif
 
 -- Generic or derived instances
 
@@ -159,19 +167,27 @@ instance FromJSON OS
 instance FromJSON Arch
 instance FromJSON PackageFlag
 instance FromJSON FlagName
-instance (FromJSON a, FromJSON b, FromJSON c) => FromJSON (CondTree a b c)
-instance (FromJSON a, FromJSON b, FromJSON c) => FromJSON (CondBranch a b c)
 instance FromJSON ConfVar
 instance FromJSON a => FromJSON (Condition a)
 instance FromJSON GenericPackageDescription
 
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance (FromJSON v, FromJSON c, FromJSON a) => FromJSON (CondTree   v c a)
+instance (FromJSON v, FromJSON c, FromJSON a) => FromJSON (CondBranch v c a)
+#else
+instance (FromJSON v, FromJSON a) => FromJSON (CondTree   v a)
+instance (FromJSON v, FromJSON a) => FromJSON (CondBranch v a)
+#endif
+
 -- Custom instances
 
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
 instance ToJSON ShortText where
   toJSON = toJSON . fromShortText
 
 instance FromJSON ShortText where
   parseJSON = fmap toShortText . parseJSON
+#endif
 
 instance ToJSON a => ToJSON (NonEmptySet a) where
   toJSON = toJSON . toNonEmpty

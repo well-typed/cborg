@@ -13,7 +13,6 @@ import Distribution.License
 import qualified Distribution.SPDX as SPDX
 import Distribution.Version
 import Distribution.ModuleName
-import Distribution.Utils.ShortText
 import Distribution.Utils.Path
 import Distribution.Compat.NonEmptySet
 import Language.Haskell.Extension
@@ -22,6 +21,13 @@ import Data.List.NonEmpty as NonEmpty
 
 import Data.Serialize as Cereal
 import Data.ByteString.Lazy as BS
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+import Distribution.Utils.ShortText
+#else
+import Data.Text (Text)
+import qualified Data.Text.Encoding as T
+#endif
 
 serialise :: [GenericPackageDescription] -> BS.ByteString
 serialise pkgs = Cereal.encodeLazy pkgs
@@ -45,7 +51,6 @@ deserialiseNull bs =
 -- Generic or derived instances
 
 instance Serialize Version
-instance Serialize ShortText
 instance Serialize PackageName
 instance Serialize PackageIdentifier
 instance Serialize VersionRange
@@ -100,11 +105,17 @@ instance Serialize OS
 instance Serialize Arch
 instance Serialize PackageFlag
 instance Serialize FlagName
-instance (Serialize a, Serialize b, Serialize c) => Serialize (CondTree a b c)
-instance (Serialize a, Serialize b, Serialize c) => Serialize (CondBranch a b c)
 instance Serialize ConfVar
 instance Serialize a => Serialize (Condition a)
 instance Serialize GenericPackageDescription
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance (Serialize v, Serialize c, Serialize a) => Serialize (CondTree   v c a)
+instance (Serialize v, Serialize c, Serialize a) => Serialize (CondBranch v c a)
+#else
+instance (Serialize v, Serialize a) => Serialize (CondTree   v a)
+instance (Serialize v, Serialize a) => Serialize (CondBranch v a)
+#endif
 
 -- Custom instances
 
@@ -115,6 +126,14 @@ instance Serialize (SymbolicPath f t) where
 #endif
   put = put . getSymbolicPath
   get = fmap unsafeMakeSymbolicPath get
+
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+instance Serialize ShortText
+#else
+instance Serialize Text where
+  put = put . T.encodeUtf8
+  get = T.decodeUtf8 <$> get
+#endif
 
 instance Serialize SPDX.LicenseId where
   put = put . fromEnum

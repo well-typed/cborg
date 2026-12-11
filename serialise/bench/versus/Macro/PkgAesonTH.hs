@@ -18,7 +18,6 @@ import Distribution.ModuleName
 import Distribution.Parsec
 import Distribution.Parsec.FieldLineStream
 import Distribution.Pretty
-import Distribution.Utils.ShortText
 import Distribution.Utils.Path
 import Distribution.Compat.NonEmptySet
 import Language.Haskell.Extension
@@ -31,13 +30,19 @@ import Data.Maybe
 import Data.Typeable
 import qualified Data.Text.Encoding as T
 
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
+import Distribution.Utils.ShortText
+#endif
+
 -- Custom instances
 
+#if !MIN_VERSION_Cabal_syntax(3,18,0)
 instance ToJSON ShortText where
   toJSON = toJSON . fromShortText
 
 instance FromJSON ShortText where
   parseJSON = fmap toShortText . parseJSON
+#endif
 
 instance ToJSON a => ToJSON (NonEmptySet a) where
   toJSON = toJSON . toNonEmpty
